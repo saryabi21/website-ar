@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5b6cff" />
+  <title>AR Learning - Mengenal Dunia</title>
+
+  <!-- Google Font: Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- A-Frame + AR.js (loaded up-front so the AR scene is ready) -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.5/aframe/build/aframe-ar.js"></script>
+
+  <!-- model-viewer: 3D preview panel on the right -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+
+  <!-- ============================================================= -->
+  <!-- 1. SPLASH SCREEN                                              -->
+  <!-- ============================================================= -->
+  <section id="splash" class="splash">
+    <div class="splash-inner">
+      <div class="splash-logo">
+        <div class="ar-cube">
+          <span class="cube-face front"><i class="fa-solid fa-cube"></i></span>
+          <span class="ar-badge">AR</span>
+        </div>
+      </div>
+      <h1 class="splash-title">AR Learning</h1>
+      <p class="splash-subtitle">Belajar Mengenal Hewan dan Benda Secara Interaktif</p>
+      <div class="splash-loader"><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- 2. HOME PAGE                                                  -->
+  <!-- ============================================================= -->
+  <main id="home" class="home hidden">
+    <!-- Top bar -->
+    <header class="app-bar">
+      <div class="app-bar-brand">
+        <span class="app-bar-logo"><i class="fa-solid fa-cube"></i></span>
+        <span class="app-bar-name">AR Learning</span>
+      </div>
+      <span class="app-bar-pill"><i class="fa-solid fa-graduation-cap"></i> Edukasi</span>
+    </header>
+
+    <div class="home-scroll">
+      <!-- Hero card -->
+      <section class="hero-card glass">
+        <div class="hero-glow"></div>
+        <span class="hero-tag"><i class="fa-solid fa-wand-magic-sparkles"></i> Interaktif &amp; Seru</span>
+        <h2 class="hero-title">Belajar Dengan<br />Augmented Reality</h2>
+        <p class="hero-desc">Arahkan kamera ke marker untuk melihat objek 3D dan mendengarkan suara.</p>
+        <button id="startScanBtn" class="btn-scan">
+          <span class="btn-scan-pulse"></span>
+          <i class="fa-solid fa-camera"></i>
+          Mulai Scan AR
+        </button>
+      </section>
+
+      <!-- Section heading -->
+      <div class="section-head">
+        <h3>Objek Pembelajaran</h3>
+        <span class="section-count">4 objek</span>
+      </div>
+
+      <!-- Object cards -->
+      <section class="card-grid">
+        <article class="obj-card" data-object="gajah" style="--accent:#ffb020;--accent2:#ff7a45;">
+          <div class="obj-illustration"><span class="obj-emoji">🐘</span></div>
+          <div class="obj-body">
+            <h4>Gajah</h4>
+            <p>Kenali hewan besar dengan AR</p>
+          </div>
+          <span class="obj-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+        </article>
+
+        <article class="obj-card" data-object="apel" style="--accent:#ff5d73;--accent2:#ff2e63;">
+          <div class="obj-illustration"><span class="obj-emoji">🍎</span></div>
+          <div class="obj-body">
+            <h4>Apel</h4>
+            <p>Belajar mengenal buah</p>
+          </div>
+          <span class="obj-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+        </article>
+
+        <article class="obj-card" data-object="mobil" style="--accent:#3ec6ff;--accent2:#5b6cff;">
+          <div class="obj-illustration"><span class="obj-emoji">🚗</span></div>
+          <div class="obj-body">
+            <h4>Mobil</h4>
+            <p>Kenali kendaraan</p>
+          </div>
+          <span class="obj-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+        </article>
+
+        <article class="obj-card" data-object="buku" style="--accent:#57d9a3;--accent2:#2bb673;">
+          <div class="obj-illustration"><span class="obj-emoji">📖</span></div>
+          <div class="obj-body">
+            <h4>Buku</h4>
+            <p>Belajar mengenal benda</p>
+          </div>
+          <span class="obj-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+        </article>
+      </section>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div class="footer-logo"><i class="fa-solid fa-cube"></i></div>
+        <p class="footer-title">© 2026 AR Learning</p>
+        <p class="footer-sub">Media Pembelajaran Augmented Reality</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ============================================================= -->
+  <!-- 3. AR SCANNER  (split: live camera left | 3D preview right)   -->
+  <!-- ============================================================= -->
+  <section id="arScanner" class="ar-scanner hidden">
+
+    <div class="ar-split">
+      <!-- LEFT: live camera -->
+      <div class="ar-cam-pane">
+        <!-- AR.js + A-Frame scene injected lazily by app.js -->
+        <div id="arSceneHolder"></div>
+        <span class="pane-label"><i class="fa-solid fa-video"></i> Kamera Live</span>
+        <div id="camHint" class="cam-hint">
+          <i class="fa-solid fa-crosshairs"></i>
+          <span>Arahkan kamera ke marker</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: 3D preview -->
+      <div class="ar-preview-pane">
+        <span class="pane-label"><i class="fa-solid fa-cube"></i> Preview 3D</span>
+        <model-viewer id="previewModel" class="preview-viewer hidden"
+          camera-controls auto-rotate autoplay
+          shadow-intensity="1" exposure="1.1"
+          interaction-prompt="none"></model-viewer>
+        <div id="previewPlaceholder" class="preview-placeholder">
+          <div class="pp-icon"><i class="fa-solid fa-cube"></i></div>
+          <p>Preview 3D akan muncul<br />saat objek dikenali</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay UI: top bar + bottom status -->
+    <div class="ar-overlay">
+      <div class="ar-top">
+        <button id="backFromAr" class="ar-icon-btn"><i class="fa-solid fa-arrow-left"></i></button>
+        <div class="ar-top-title"><i class="fa-solid fa-expand"></i> AR Scanner</div>
+        <span class="ar-icon-btn ghost"></span>
+      </div>
+
+      <div class="ar-bottom">
+        <div id="arStatus" class="ar-status">
+          <span class="status-dot"></span>
+          <span id="arStatusText">Menunggu marker...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Object found popup -->
+    <div id="foundPopup" class="found-popup hidden">
+      <div class="found-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <p class="found-text">Objek ditemukan</p>
+    </div>
+
+    <!-- Object info panel -->
+    <div id="objectInfo" class="object-info hidden">
+      <div class="oi-drag"></div>
+      <div class="oi-head">
+        <span id="oiEmoji" class="oi-emoji">🐘</span>
+        <div>
+          <h3 id="oiName">Gajah</h3>
+          <span class="oi-badge">Objek 3D AR</span>
+        </div>
+      </div>
+      <p id="oiDesc" class="oi-desc">Gajah adalah hewan mamalia terbesar di darat.</p>
+
+      <div class="oi-actions">
+        <button id="playAudioBtn" class="oi-btn primary">
+          <i class="fa-solid fa-volume-high"></i> Dengarkan
+        </button>
+        <button id="repeatAudioBtn" class="oi-btn">
+          <i class="fa-solid fa-rotate-right"></i> Ulangi Suara
+        </button>
+        <button id="backFromInfo" class="oi-btn">
+          <i class="fa-solid fa-house"></i> Kembali
+        </button>
+      </div>
+    </div>
+
+    <!-- Hidden audio element used for playback -->
+    <audio id="objectAudio" preload="none"></audio>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
